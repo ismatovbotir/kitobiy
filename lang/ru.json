@@ -884,5 +884,19 @@
     "Edit contents": "Изменить содержание",
     "Is this a collection? List the works inside it, so each one can be found by its title and author.": "Это сборник? Перечислите произведения в нём, чтобы каждое можно было найти по названию и автору.",
     "Works in collections": "Произведения в сборниках",
-    "In the book": "В книге"
+    "In the book": "В книге",
+    "Claude": "Claude",
+    "Address": "Адрес",
+    "Secret token": "Секретный токен",
+    "Server health: PHP, migrations, queue, cron, which keys are set, outside services.": "Состояние сервера: PHP, миграции, очередь, cron, какие ключи заданы, внешние сервисы.",
+    "What our catalog, Open Library and Google Books know about up to 10 ISBNs.": "Что знают наш каталог, Open Library и Google Books о 10 ISBN за раз.",
+    "Catalog counts and missing details, without names or emails.": "Счётчики каталога и недостающие данные, без имён и email.",
+    "The latest errors from the log, with secrets and personal details removed.": "Последние ошибки из журнала, без секретов и личных данных.",
+    "Claude Code can read reports about this site through a read-only MCP server. Nothing there changes data, and secrets and personal details are removed from every answer.": "Claude Code читает отчёты об этом сайте через MCP-сервер только для чтения. Он ничего не меняет, а секреты и личные данные удаляются из каждого ответа.",
+    "Connect Claude Code": "Подключить Claude Code",
+    "Run this command once in your own terminal. It contains the secret token: do not paste it into a chat, a message or a document.": "Выполните эту команду один раз в своём терминале. В ней секретный токен: не вставляйте её в чат, сообщение или документ.",
+    "Show command": "Показать команду",
+    "To stop access, change or remove CLAUDE_MCP_TOKEN in the .env file and run php artisan config:cache.": "Чтобы закрыть доступ, измените или удалите CLAUDE_MCP_TOKEN в файле .env и выполните php artisan config:cache.",
+    "Add a secret token of at least :count characters to the .env file, then run php artisan config:cache and open this page again.": "Добавьте в файл .env секретный токен не короче :count символов, затем выполните php artisan config:cache и откройте эту страницу снова.",
+    "What Claude can read": "Что может читать Claude"
 }

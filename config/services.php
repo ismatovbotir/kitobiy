@@ -65,6 +65,11 @@ return [
         'timeout' => (int) env('ANTHROPIC_TIMEOUT', 60),
     ],
 
+    // Read-only MCP server for Claude (routes/ai.php). Off while empty; at least 32 characters.
+    'claude_mcp' => [
+        'token' => env('CLAUDE_MCP_TOKEN'),
+    ],
+
     'wikidata' => [
         'url' => env('WIKIDATA_SPARQL_URL', 'https://query.wikidata.org/sparql'),
         'timeout' => (int) env('WIKIDATA_TIMEOUT', 90),

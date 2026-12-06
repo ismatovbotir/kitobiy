@@ -18,7 +18,9 @@
         </include>
     </source>
     <php>
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="testing"/>
+        <env name="APP_URL" value="http://localhost"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
@@ -33,5 +35,16 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Keep real keys and accounts from the local .env out of tests. -->
+        <env name="TELEGRAM_BOT_TOKEN" value=""/>
+        <env name="TELEGRAM_BOT_USERNAME" value=""/>
+        <env name="TELEGRAM_WEBHOOK_SECRET" value=""/>
+        <env name="TELEGRAM_ADMIN_ID" value=""/>
+        <env name="TELEGRAM_ADMIN_GROUP_ID" value=""/>
+        <env name="GOOGLE_BOOKS_KEY" value=""/>
+        <env name="ANTHROPIC_API_KEY" value=""/>
+        <env name="CLAUDE_MCP_TOKEN" value=""/>
+        <env name="ADMIN_EMAIL" value=""/>
+        <env name="ADMIN_PASSWORD" value=""/>
     </php>
 </phpunit>

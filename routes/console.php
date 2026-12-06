@@ -1,7 +1,9 @@
 <?php
 
+use App\Mcp\Tools\ServerHealthTool;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -15,3 +17,8 @@ Artisan::command('inspire', function () {
 Schedule::command('catalog:import-publishers')->weeklyOn(1, '03:00')->withoutOverlapping();
 Schedule::command('catalog:import-authors')->weeklyOn(1, '03:30')->withoutOverlapping();
 Schedule::command('kitobiy:send-loan-reminders')->dailyAt('09:00')->timezone('Asia/Tashkent')->withoutOverlapping();
+
+// Heartbeat: shows in the server health report whether the cron entry runs.
+Schedule::call(fn () => Cache::forever(ServerHealthTool::HEARTBEAT_KEY, now()->toIso8601String()))
+    ->everyMinute()
+    ->name('scheduler-heartbeat');

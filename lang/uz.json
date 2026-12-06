@@ -884,5 +884,19 @@
     "Edit contents": "Mundarijani tahrirlash",
     "Is this a collection? List the works inside it, so each one can be found by its title and author.": "Bu to‘plammi? Ichidagi asarlarni yozib qo‘ying, shunda har birini nomi va muallifi bo‘yicha topish mumkin bo‘ladi.",
     "Works in collections": "To‘plamlardagi asarlari",
-    "In the book": "Kitobda:"
+    "In the book": "Kitobda:",
+    "Claude": "Claude",
+    "Address": "Manzil",
+    "Secret token": "Maxfiy token",
+    "Server health: PHP, migrations, queue, cron, which keys are set, outside services.": "Server holati: PHP, migratsiyalar, navbat, cron, qaysi kalitlar kiritilgan, tashqi xizmatlar.",
+    "What our catalog, Open Library and Google Books know about up to 10 ISBNs.": "10 tagacha ISBN bo‘yicha katalogimiz, Open Library va Google Books nimani biladi.",
+    "Catalog counts and missing details, without names or emails.": "Katalog sonlari va yetishmayotgan ma’lumotlar, ism va emailsiz.",
+    "The latest errors from the log, with secrets and personal details removed.": "Jurnaldagi so‘nggi xatolar, maxfiy va shaxsiy ma’lumotlarsiz.",
+    "Claude Code can read reports about this site through a read-only MCP server. Nothing there changes data, and secrets and personal details are removed from every answer.": "Claude Code bu sayt haqidagi hisobotlarni faqat o‘qish uchun MCP server orqali oladi. U hech narsani o‘zgartirmaydi, har bir javobdan maxfiy va shaxsiy ma’lumotlar olib tashlanadi.",
+    "Connect Claude Code": "Claude Code’ni ulash",
+    "Run this command once in your own terminal. It contains the secret token: do not paste it into a chat, a message or a document.": "Bu buyruqni o‘z terminalingizda bir marta ishga tushiring. Unda maxfiy token bor: uni chat, xabar yoki hujjatga joylamang.",
+    "Show command": "Buyruqni ko‘rsatish",
+    "To stop access, change or remove CLAUDE_MCP_TOKEN in the .env file and run php artisan config:cache.": "Kirishni to‘xtatish uchun .env faylidagi CLAUDE_MCP_TOKEN’ni o‘zgartiring yoki o‘chiring va php artisan config:cache’ni ishga tushiring.",
+    "Add a secret token of at least :count characters to the .env file, then run php artisan config:cache and open this page again.": ".env fayliga kamida :count belgidan iborat maxfiy token qo‘shing, so‘ng php artisan config:cache’ni ishga tushirib, bu sahifani qayta oching.",
+    "What Claude can read": "Claude nimalarni o‘qiy oladi"
 }

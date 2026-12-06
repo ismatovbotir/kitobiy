@@ -114,4 +114,22 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Super Admin From .env
+    |--------------------------------------------------------------------------
+    |
+    | `php artisan db:seed --class=SuperAdminSeeder` (also run by `db:seed`,
+    | in production too) makes this account a super admin, creating it with
+    | the password when it does not exist yet. An existing password is never
+    | changed. Remove ADMIN_PASSWORD from .env after the first run.
+    |
+    */
+
+    'super_admin' => [
+        'email' => env('ADMIN_EMAIL'),
+        'name' => env('ADMIN_NAME', 'Admin'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
 ];

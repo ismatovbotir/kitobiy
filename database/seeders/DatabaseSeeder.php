@@ -24,13 +24,16 @@ class DatabaseSeeder extends Seeder
     public const string DEMO_LIBRARY_SLUG = 'demo-home-library';
 
     /**
-     * Seed a demo home library: an owner, a family member, tags
+     * Seed the super admin from .env (see SuperAdminSeeder), then a demo home
+     * library: an owner, a family member, tags
      * and 15 copies including one exact duplicate and one same-work duplicate.
      * Safe to re-run: it skips when the demo library already exists. It never
      * runs in production, because its accounts have a publicly known password.
      */
     public function run(): void
     {
+        $this->call(SuperAdminSeeder::class);
+
         if (app()->isProduction()) {
             $this->command?->warn('Demo data is not seeded in production.');
 
@@ -45,13 +48,18 @@ class DatabaseSeeder extends Seeder
 
         $owner = User::firstOrCreate(
             ['email' => 'test@example.com'],
-            ['name' => 'Test User', 'password' => Hash::make('password'), 'confirmed_at' => now()],
+            ['name' => 'Test User', 'password' => Hash::make('password')],
         );
 
         $member = User::firstOrCreate(
             ['email' => 'member@example.com'],
-            ['name' => 'Family Member', 'password' => Hash::make('password'), 'confirmed_at' => now()],
+            ['name' => 'Family Member', 'password' => Hash::make('password')],
         );
+
+        // confirmed_at is not mass assignable.
+        foreach ([$owner, $member] as $demoUser) {
+            $demoUser->forceFill(['confirmed_at' => $demoUser->confirmed_at ?? now()])->save();
+        }
 
         $library = Library::create([
             'name' => 'Our home library',

@@ -872,5 +872,17 @@
     "Back cover": "Задняя обложка",
     "Imprint page": "Страница с выходными данными",
     "Title page": "Титульный лист",
-    "Other photo": "Другое фото"
+    "Other photo": "Другое фото",
+    "The works inside the book: novels, stories, poems. Add a heading when the book groups them, e.g. “Stories”.": "Произведения внутри книги: романы, рассказы, стихи. Если в книге они сгруппированы, добавьте заголовок, например «Рассказы».",
+    "Heading": "Заголовок",
+    "Page": "Страница",
+    "Move up": "Выше",
+    "Move down": "Ниже",
+    "Add a work": "Добавить произведение",
+    "Add a heading": "Добавить заголовок",
+    "Add contents": "Добавить содержание",
+    "Edit contents": "Изменить содержание",
+    "Is this a collection? List the works inside it, so each one can be found by its title and author.": "Это сборник? Перечислите произведения в нём, чтобы каждое можно было найти по названию и автору.",
+    "Works in collections": "Произведения в сборниках",
+    "In the book": "В книге"
 }

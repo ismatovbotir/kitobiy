@@ -299,4 +299,10 @@ new class extends Component {
             <a href="{{ route('publisher.books', $publisher) }}" wire:navigate class="text-sm text-ink-soft hover:text-ink">{{ __('Cancel') }}</a>
         </div>
     </form>
+
+    @if ($edition)
+        <div class="mt-10">
+            <livewire:edition-contents :edition="$edition" :publisher-id="$publisher->id" :key="'contents-'.$edition->id" />
+        </div>
+    @endif
 </div>

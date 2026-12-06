@@ -98,6 +98,13 @@
         </div>
     </article>
 
+    @if ($edition->contents->isNotEmpty())
+        <section class="mt-10 max-w-2xl">
+            <h2 class="font-serif text-xl font-semibold">{{ __('Contents') }}</h2>
+            <x-contents-list :contents="$edition->contents" public class="mt-2" />
+        </section>
+    @endif
+
     <x-event-list class="mt-10" :events="$events" />
     <x-news-list class="mt-10" :posts="$news" />
 

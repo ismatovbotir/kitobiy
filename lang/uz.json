@@ -872,5 +872,17 @@
     "Back cover": "Orqa muqova",
     "Imprint page": "Nashr ma’lumotlari sahifasi",
     "Title page": "Titul varaq",
-    "Other photo": "Boshqa rasm"
+    "Other photo": "Boshqa rasm",
+    "The works inside the book: novels, stories, poems. Add a heading when the book groups them, e.g. “Stories”.": "Kitob ichidagi asarlar: roman, hikoya, she’rlar. Kitob ularni guruhlagan bo‘lsa, sarlavha qo‘shing, masalan “Hikoyalar”.",
+    "Heading": "Sarlavha",
+    "Page": "Sahifa",
+    "Move up": "Yuqoriga",
+    "Move down": "Pastga",
+    "Add a work": "Asar qo‘shish",
+    "Add a heading": "Sarlavha qo‘shish",
+    "Add contents": "Mundarija qo‘shish",
+    "Edit contents": "Mundarijani tahrirlash",
+    "Is this a collection? List the works inside it, so each one can be found by its title and author.": "Bu to‘plammi? Ichidagi asarlarni yozib qo‘ying, shunda har birini nomi va muallifi bo‘yicha topish mumkin bo‘ladi.",
+    "Works in collections": "To‘plamlardagi asarlari",
+    "In the book": "Kitobda:"
 }

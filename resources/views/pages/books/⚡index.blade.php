@@ -114,7 +114,9 @@ new class extends Component
             ->select('copies.*')
             ->matching($this->search)
             ->when($this->selectedPerson, fn ($query, Author $person) => $query->whereHas(
-                'edition.contributors', fn ($people) => $people->whereKey($person->id),
+                'edition', fn ($edition) => $edition
+                    ->whereHas('contributors', fn ($people) => $people->whereKey($person->id))
+                    ->orWhereHas('contents.contributors', fn ($people) => $people->whereKey($person->id)),
             ))
             ->when($this->genre !== '', fn ($query) => $query->whereHas(
                 'edition.genres', fn ($genres) => $genres->where('genres.slug', $this->genre),

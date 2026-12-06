@@ -28,6 +28,9 @@ use Illuminate\Support\Facades\Gate;
  */
 class CatalogController extends Controller
 {
+    /** Works inside books (stories, poems…) listed on a person's page. */
+    private const MAX_WORKS_SHOWN = 100;
+
     /**
      * The catalog home: search, genres, newest books from publishers.
      */
@@ -42,7 +45,8 @@ class CatalogController extends Controller
                     ->publiclyListed()
                     ->where(fn (Builder $query) => $query
                         ->whereLike('search_text', SearchKey::containsPattern($search) ?? '')
-                        ->orWhereIsbn($search))
+                        ->orWhereIsbn($search)
+                        ->orWhereHas('contents', fn (Builder $contents) => $contents->whereLike('search_text', SearchKey::containsPattern($search) ?? '')))
                     ->with('authors')
                     ->orderBy('title')
                     ->paginate(PublicCatalog::PER_PAGE)
@@ -79,7 +83,7 @@ class CatalogController extends Controller
             return redirect($edition->publicUrl(), 301);
         }
 
-        $edition->load(['contributors', 'publisher', 'genres']);
+        $edition->load(['contributors', 'publisher', 'genres', 'contents.contributors']);
         $libraryCount = $edition->libraryCount();
 
         return view('catalog.book', [
@@ -116,6 +120,12 @@ class CatalogController extends Controller
                 ->orderByDesc('published_year')
                 ->orderBy('title')
                 ->paginate(PublicCatalog::PER_PAGE),
+            'works' => $author->contents()
+                ->whereHas('edition', fn (Builder $editions) => $editions->publiclyListed())
+                ->with('edition')
+                ->orderBy('title')
+                ->limit(self::MAX_WORKS_SHOWN)
+                ->get(),
             'indexable' => ! $author->hidden_from_catalog && $author->isIndexable(),
             'news' => $this->newsAbout('author_id', $author->id),
             'events' => $this->upcomingEventsAbout('author_id', $author->id),

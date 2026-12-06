@@ -96,6 +96,18 @@ class CopyPolicy
             && (! $copy->edition->hasCover() || $this->libraryMayChangeEdition($copy));
     }
 
+    /**
+     * The table of contents is shared catalog data too: anyone may fill it in
+     * while the edition has none; after that only a library that alone holds
+     * the edition. A publisher's book is kept by the publisher only.
+     */
+    public function updateContents(User $user, Copy $copy): bool
+    {
+        return $this->update($user, $copy)
+            && ! $copy->edition->isFromPublisher()
+            && (! $copy->edition->contents()->exists() || $this->libraryMayChangeEdition($copy));
+    }
+
     private function libraryMayChangeEdition(Copy $copy): bool
     {
         return ! $copy->edition->isFromPublisher() && $copy->edition->isHeldOnlyBy($copy->library);

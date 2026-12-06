@@ -357,7 +357,10 @@ class Copy extends Model
             $matches->whereHas('edition', fn (Builder $edition) => $edition
                 ->whereLike('search_text', $pattern ?? '')
                 ->orWhereIsbn($term)
-                ->orWhereHas('contributors', fn (Builder $person) => $person->nameOrAliasContains($term)));
+                ->orWhereHas('contributors', fn (Builder $person) => $person->nameOrAliasContains($term))
+                ->orWhereHas('contents', fn (Builder $content) => $content
+                    ->whereLike('search_text', $pattern ?? '')
+                    ->orWhereHas('contributors', fn (Builder $person) => $person->nameOrAliasContains($term))));
 
             if (preg_match('/^[0-9a-zA-Z]{'.self::SHORT_BOOK_ID_LENGTH.'}$/', $term) === 1) {
                 $matches->orWhereLike('public_id', '%'.strtolower($term));

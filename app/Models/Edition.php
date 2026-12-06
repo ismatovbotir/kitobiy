@@ -485,27 +485,51 @@ class Edition extends Model
      */
     public function syncContributorNames(ContributorRole $role, string $names): void
     {
-        $authorIds = collect(explode(',', $names))
-            ->map(fn (string $name): string => mb_substr(trim($name), 0, 255))
-            ->filter()
-            ->unique()
-            ->values()
-            ->mapWithKeys(fn (string $name, int $position): array => [
-                Author::findOrCreateByName($name)->id => ['position' => $position],
-            ]);
+        $authorIds = collect(Author::idsForNames($names))
+            ->mapWithKeys(fn (int $id, int $position): array => [$id => ['position' => $position]]);
 
         $changes = $this->contributorsWithRole($role)->sync($authorIds->all());
 
-        // Typed-in people left without any edition (e.g. a misspelled name that was corrected) are removed,
-        // so they stop showing up in name suggestions. Imported or verified people are reference data and stay.
-        Author::query()
-            ->whereKey($changes['detached'])
-            ->where('is_verified', false)
-            ->whereNull('wikidata_id')
-            ->whereDoesntHave('editions')
-            ->delete();
+        Author::deleteUnusedTypedIn($changes['detached']);
 
         $this->unsetRelation('contributors');
+    }
+
+    /**
+     * Replace the table of contents. Each item lists its people per role as
+     * comma-separated names; a person is reused by exact name or alias.
+     * Typed-in people no longer named anywhere are deleted.
+     *
+     * @param  list<array{section: ?string, title: string, page: ?string, people: array<string, string>}>  $items
+     */
+    public function replaceContents(array $items): void
+    {
+        DB::transaction(function () use ($items): void {
+            $contentIds = $this->contents()->pluck('id');
+            $previousPeople = DB::table('author_edition_content')->whereIn('edition_content_id', $contentIds)->pluck('author_id');
+
+            DB::table('author_edition_content')->whereIn('edition_content_id', $contentIds)->delete();
+            EditionContent::query()->whereKey($contentIds)->delete();
+
+            foreach (array_values($items) as $position => $item) {
+                $content = $this->contents()->create([
+                    'position' => $position,
+                    'section' => $item['section'],
+                    'title' => $item['title'],
+                    'page' => $item['page'],
+                ]);
+
+                foreach ($item['people'] as $role => $names) {
+                    foreach (Author::idsForNames($names) as $personPosition => $authorId) {
+                        $content->contributors()->attach($authorId, ['role' => $role, 'position' => $personPosition]);
+                    }
+                }
+            }
+
+            Author::deleteUnusedTypedIn($previousPeople->unique());
+        });
+
+        $this->unsetRelation('contents');
     }
 
     /**

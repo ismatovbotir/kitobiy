@@ -683,6 +683,10 @@ new class extends Component
         </form>
     @endif
 
+    <div class="mt-8">
+        <livewire:edition-contents :edition="$this->edition" :copy-id="$copy->id" :key="'contents-'.$this->edition->id" />
+    </div>
+
     @if ($this->activeLoan && ! $this->canEditCopy)
         <p class="mt-8 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ __('Lent to :name', ['name' => $this->activeLoan->borrower_name]) }}</p>
     @endif

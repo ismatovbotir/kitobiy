@@ -36,16 +36,13 @@ class CatalogController extends Controller
         $search = mb_substr(trim((string) $request->query('q', '')), 0, 100);
 
         if ($search !== '') {
-            $isbn = Edition::normalizeIsbn($search);
-
             return view('catalog.index', [
                 'search' => $search,
                 'books' => Edition::query()
                     ->publiclyListed()
                     ->where(fn (Builder $query) => $query
                         ->whereLike('search_text', SearchKey::containsPattern($search) ?? '')
-                        ->orWhere('isbn_13', $isbn)
-                        ->orWhere('isbn_10', $isbn))
+                        ->orWhereIsbn($search))
                     ->with('authors')
                     ->orderBy('title')
                     ->paginate(PublicCatalog::PER_PAGE)

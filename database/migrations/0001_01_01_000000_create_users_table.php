@@ -25,6 +25,10 @@ return new class extends Migration
             $table->date('birth_date')->nullable();
             $table->boolean('is_super_admin')->default(false);
             $table->timestamp('suspended_at')->nullable();
+            // Added in the profile, digits only with the country code (998901234567). The bot links
+            // the account when the person shares this same number from their own Telegram.
+            $table->string('phone', 20)->nullable()->unique();
+            $table->timestamp('phone_verified_at')->nullable();
             $table->bigInteger('telegram_chat_id')->nullable()->unique();
             $table->string('telegram_link_token', 64)->nullable()->unique();
             $table->timestamp('telegram_link_expires_at')->nullable();

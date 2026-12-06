@@ -857,5 +857,20 @@
     "Delete this event for good?": "Удалить это событие навсегда?",
     "Fairs, author meetings and presentations on the public events page.": "Ярмарки, встречи с авторами и презентации на открытой странице событий.",
     "No events yet.": "Событий пока нет.",
-    "Over": "Прошло"
+    "Over": "Прошло",
+    "ISBN of the set": "ISBN комплекта",
+    "ISBN of a volume": "ISBN тома",
+    "ISBN of the co-publisher": "ISBN соиздателя",
+    "Waiting for photos": "Ждём фото",
+    "Reading": "Читаем",
+    "Waiting for your answers": "Ждём ваших ответов",
+    "Ready to check": "Готово к проверке",
+    "Added": "Добавлено",
+    "Cancelled": "Отменено",
+    "Could not read": "Не удалось прочитать",
+    "Front cover": "Обложка",
+    "Back cover": "Задняя обложка",
+    "Imprint page": "Страница с выходными данными",
+    "Title page": "Титульный лист",
+    "Other photo": "Другое фото"
 }

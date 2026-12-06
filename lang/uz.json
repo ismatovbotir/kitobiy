@@ -857,5 +857,20 @@
     "Delete this event for good?": "Bu tadbir butunlay o‘chirilsinmi?",
     "Fairs, author meetings and presentations on the public events page.": "Ochiq tadbirlar sahifasidagi yarmarkalar, mualliflar bilan uchrashuvlar va taqdimotlar.",
     "No events yet.": "Hali tadbirlar yo‘q.",
-    "Over": "O‘tgan"
+    "Over": "O‘tgan",
+    "ISBN of the set": "To‘plam ISBN raqami",
+    "ISBN of a volume": "Jild ISBN raqami",
+    "ISBN of the co-publisher": "Hamkor nashriyot ISBN raqami",
+    "Waiting for photos": "Rasmlar kutilmoqda",
+    "Reading": "O‘qilmoqda",
+    "Waiting for your answers": "Javoblaringiz kutilmoqda",
+    "Ready to check": "Tekshirishga tayyor",
+    "Added": "Qo‘shildi",
+    "Cancelled": "Bekor qilindi",
+    "Could not read": "O‘qib bo‘lmadi",
+    "Front cover": "Old muqova",
+    "Back cover": "Orqa muqova",
+    "Imprint page": "Nashr ma’lumotlari sahifasi",
+    "Title page": "Titul varaq",
+    "Other photo": "Boshqa rasm"
 }

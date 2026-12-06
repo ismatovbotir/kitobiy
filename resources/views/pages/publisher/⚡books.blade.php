@@ -50,13 +50,11 @@ new class extends Component {
     public function editions(): LengthAwarePaginator
     {
         $search = trim($this->search);
-        $isbn = Edition::normalizeIsbn($search);
 
         return $this->publisher->editions()
             ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner
                 ->whereLike('search_text', SearchKey::containsPattern($search) ?? '%')
-                ->orWhere('isbn_13', $isbn)
-                ->orWhere('isbn_10', $isbn)))
+                ->orWhereIsbn($search)))
             ->with('authors')
             ->withCount('copies')
             ->latest('id')

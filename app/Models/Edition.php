@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ContributorRole;
 use App\Enums\EditionSource;
+use App\Enums\IsbnType;
 use App\Support\PublicCatalog;
 use App\Support\SearchKey;
 use Database\Factories\EditionFactory;
@@ -25,7 +26,8 @@ use Illuminate\Support\Facades\Storage;
  */
 #[Fillable([
     'work_id', 'title', 'subtitle', 'language', 'isbn_13', 'isbn_10',
-    'publisher_id', 'published_year', 'page_count', 'cover_url', 'source', 'source_id', 'created_by',
+    'publisher_id', 'published_year', 'page_count', 'series', 'volume', 'udc', 'bbk',
+    'cover_url', 'source', 'source_id', 'created_by',
 ])]
 class Edition extends Model
 {
@@ -57,6 +59,19 @@ class Edition extends Model
             'page_count' => 'integer',
             'hidden_from_catalog' => 'boolean',
         ];
+    }
+
+    /**
+     * Keep the book's own ISBNs (isbn_13, isbn_10) in edition_isbns, where every
+     * ISBN lookup goes.
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (Edition $edition): void {
+            if ($edition->wasRecentlyCreated || $edition->wasChanged(['isbn_13', 'isbn_10'])) {
+                $edition->syncOwnIsbns();
+            }
+        });
     }
 
     /**
@@ -213,18 +228,115 @@ class Edition extends Model
     }
 
     /**
-     * Match an ISBN in any format against both ISBN-13 and ISBN-10 columns.
+     * Books carrying this ISBN, in any format and of any type (own, set, volume,
+     * co-publisher). Several books can match: ISBNs are not unique in real data.
      *
      * @param  Builder<Edition>  $query
      */
     #[Scope]
-    protected function whereIsbn(Builder $query, string $isbn): void
+    protected function whereIsbn(Builder $query, ?string $isbn): void
     {
-        $normalized = static::normalizeIsbn($isbn);
+        $query->whereIn($query->qualifyColumn('id'), static::idsWithIsbn($isbn));
+    }
 
-        $query->where(fn (Builder $inner) => $inner
-            ->where('isbn_13', $normalized)
-            ->orWhere('isbn_10', $normalized));
+    /**
+     * The same as whereIsbn, joined with "or" to the conditions before it.
+     *
+     * @param  Builder<Edition>  $query
+     */
+    #[Scope]
+    protected function orWhereIsbn(Builder $query, ?string $isbn): void
+    {
+        $query->orWhereIn($query->qualifyColumn('id'), static::idsWithIsbn($isbn));
+    }
+
+    /**
+     * @return Builder<EditionIsbn>
+     */
+    private static function idsWithIsbn(?string $isbn): Builder
+    {
+        return EditionIsbn::query()
+            ->select('edition_id')
+            ->where('isbn', EditionIsbn::keyFor($isbn) ?? '');
+    }
+
+    /**
+     * Make the own-ISBN rows match isbn_13 and isbn_10. An ISBN already listed with
+     * another type (e.g. set) becomes the own one.
+     */
+    public function syncOwnIsbns(): void
+    {
+        $keys = collect([$this->isbn_13, $this->isbn_10])
+            ->map(fn (?string $isbn): ?string => EditionIsbn::keyFor($isbn))
+            ->filter()
+            ->unique()
+            ->values();
+
+        $this->isbns()
+            ->where('type', IsbnType::Own)
+            ->whereNotIn('isbn', $keys->all())
+            ->delete();
+
+        foreach ($keys as $key) {
+            $this->isbns()->updateOrCreate(['isbn' => $key], ['type' => IsbnType::Own]);
+        }
+
+        $this->unsetRelation('isbns');
+    }
+
+    /**
+     * Add an ISBN printed in the book that is not its own (set, volume,
+     * co-publisher). Invalid text is ignored; the own ISBN keeps its type.
+     */
+    public function addIsbn(string $isbn, IsbnType $type): ?EditionIsbn
+    {
+        $key = EditionIsbn::keyFor($isbn);
+
+        if ($key === null) {
+            return null;
+        }
+
+        $this->unsetRelation('isbns');
+
+        return $this->isbns()->firstOrCreate(['isbn' => $key], ['type' => $type]);
+    }
+
+    /**
+     * Every ISBN printed in the book, the own ones first.
+     *
+     * @return HasMany<EditionIsbn, $this>
+     */
+    public function isbns(): HasMany
+    {
+        return $this->hasMany(EditionIsbn::class)->orderByRaw("case when type = 'own' then 0 else 1 end")->orderBy('id');
+    }
+
+    /**
+     * The works inside the book, in table-of-contents order.
+     *
+     * @return HasMany<EditionContent, $this>
+     */
+    public function contents(): HasMany
+    {
+        return $this->hasMany(EditionContent::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * Additions by photos that ended up as this book.
+     *
+     * @return HasMany<BookIntake, $this>
+     */
+    public function intakes(): HasMany
+    {
+        return $this->hasMany(BookIntake::class);
+    }
+
+    /**
+     * @return HasMany<EditionCorrection, $this>
+     */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(EditionCorrection::class);
     }
 
     /**

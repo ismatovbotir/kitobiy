@@ -352,13 +352,11 @@ class Copy extends Model
         }
 
         $pattern = SearchKey::containsPattern($term);
-        $isbn = Edition::normalizeIsbn($term) ?? '';
 
-        $query->where(function (Builder $matches) use ($term, $pattern, $isbn): void {
+        $query->where(function (Builder $matches) use ($term, $pattern): void {
             $matches->whereHas('edition', fn (Builder $edition) => $edition
                 ->whereLike('search_text', $pattern ?? '')
-                ->orWhere('isbn_13', $isbn)
-                ->orWhere('isbn_10', $isbn)
+                ->orWhereIsbn($term)
                 ->orWhereHas('contributors', fn (Builder $person) => $person->nameOrAliasContains($term)));
 
             if (preg_match('/^[0-9a-zA-Z]{'.self::SHORT_BOOK_ID_LENGTH.'}$/', $term) === 1) {

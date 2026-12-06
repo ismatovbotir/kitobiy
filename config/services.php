@@ -53,7 +53,16 @@ return [
         'bot_username' => env('TELEGRAM_BOT_USERNAME'),
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
         'admin_id' => env('TELEGRAM_ADMIN_ID'),
+        // Group or supergroup ids are negative, e.g. -1001234567890.
+        'admin_group_id' => env('TELEGRAM_ADMIN_GROUP_ID'),
         'timeout' => (int) env('TELEGRAM_TIMEOUT', 5),
+    ],
+
+    'anthropic' => [
+        'url' => env('ANTHROPIC_API_URL', 'https://api.anthropic.com'),
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+        'timeout' => (int) env('ANTHROPIC_TIMEOUT', 60),
     ],
 
     'wikidata' => [

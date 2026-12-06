@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -18,7 +19,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 #[Fillable(['name', 'email', 'locale', 'password', 'country_code', 'region', 'city', 'birth_date'])]
-#[Hidden(['password', 'remember_token', 'telegram_chat_id', 'telegram_link_token', 'country_code', 'region', 'city', 'birth_date'])]
+#[Hidden(['password', 'remember_token', 'phone', 'telegram_chat_id', 'telegram_link_token', 'country_code', 'region', 'city', 'birth_date'])]
 class User extends Authenticatable implements HasLocalePreference
 {
     public const int MAX_OWNED_LIBRARIES = 5;
@@ -46,6 +47,7 @@ class User extends Authenticatable implements HasLocalePreference
             'suspended_at' => 'datetime',
             'telegram_chat_id' => 'integer',
             'telegram_link_expires_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'current_library_id' => 'integer',
         ];
     }
@@ -339,5 +341,15 @@ class User extends Authenticatable implements HasLocalePreference
 
             return $library;
         });
+    }
+
+    /**
+     * Books this user is adding (or added) by photos.
+     *
+     * @return HasMany<BookIntake, $this>
+     */
+    public function bookIntakes(): HasMany
+    {
+        return $this->hasMany(BookIntake::class);
     }
 }

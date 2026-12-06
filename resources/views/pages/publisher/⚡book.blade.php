@@ -178,8 +178,7 @@ new class extends Component {
     private function editionToSave(array $parsed): ?Edition
     {
         $existing = Edition::query()
-            ->where(fn ($query) => $query->where('isbn_13', $parsed['isbn13'])
-                ->when($parsed['isbn10'], fn ($inner) => $inner->orWhere('isbn_10', $parsed['isbn10'])))
+            ->whereIsbn($parsed['isbn13'])
             ->when($this->edition, fn ($query) => $query->whereKeyNot($this->edition->getKey()))
             ->first();
 

@@ -4,9 +4,12 @@ namespace Tests\Feature\Models;
 
 use App\Enums\ContributorRole;
 use App\Enums\EditionSource;
+use App\Enums\IsbnType;
 use App\Models\Author;
 use App\Models\Copy;
 use App\Models\Edition;
+use App\Models\EditionContent;
+use App\Models\EditionIsbn;
 use App\Models\User;
 use App\Models\Work;
 use Illuminate\Database\QueryException;
@@ -59,13 +62,101 @@ class EditionTest extends TestCase
         $this->assertSame([$edition->id], Edition::whereIsbn('0 306 40615 x')->get()->modelKeys());
     }
 
-    public function test_isbn_13_must_be_unique_regardless_of_formatting(): void
+    public function test_two_books_may_carry_the_same_isbn(): void
     {
-        Edition::factory()->create(['isbn_13' => '9785170906307']);
+        $first = Edition::factory()->create(['isbn_13' => '9785170906307']);
+        $second = Edition::factory()->create(['isbn_13' => '978-5-17-090630-7']);
 
-        $this->expectException(UniqueConstraintViolationException::class);
+        $this->assertEqualsCanonicalizing([$first->id, $second->id], Edition::whereIsbn('9785170906307')->pluck('id')->all());
+    }
 
-        Edition::factory()->create(['isbn_13' => '978-5-17-090630-7']);
+    public function test_own_isbns_are_kept_in_the_isbn_table_in_isbn_13_form(): void
+    {
+        $edition = Edition::factory()->create(['isbn_13' => '9785170906307', 'isbn_10' => '0-306-40615-2']);
+
+        $this->assertEqualsCanonicalizing(
+            ['9785170906307', '9780306406157'],
+            $edition->isbns()->where('type', IsbnType::Own)->pluck('isbn')->all(),
+        );
+    }
+
+    public function test_changing_the_own_isbn_replaces_its_row_but_keeps_other_isbns(): void
+    {
+        $edition = Edition::factory()->create(['isbn_13' => '9785170906307']);
+        $edition->addIsbn('978-0-306-40615-7', IsbnType::Set);
+
+        $edition->update(['isbn_13' => '9789943000018']);
+
+        $this->assertSame(
+            ['9789943000018' => IsbnType::Own, '9780306406157' => IsbnType::Set],
+            $edition->isbns()->get()->mapWithKeys(fn (EditionIsbn $row): array => [$row->isbn => $row->type])->all(),
+        );
+    }
+
+    public function test_removing_the_own_isbn_removes_its_row(): void
+    {
+        $edition = Edition::factory()->create(['isbn_13' => '9785170906307']);
+
+        $edition->update(['isbn_13' => null]);
+
+        $this->assertSame(0, $edition->isbns()->count());
+    }
+
+    public function test_where_isbn_also_finds_a_book_by_its_set_isbn(): void
+    {
+        $volume = Edition::factory()->create();
+        $volume->addIsbn('978-0-306-40615-7', IsbnType::Set);
+
+        $this->assertSame([$volume->id], Edition::whereIsbn('0306406152')->pluck('id')->all());
+    }
+
+    public function test_where_isbn_matches_nothing_for_text_that_is_not_an_isbn(): void
+    {
+        Edition::factory()->withoutIsbn()->create();
+
+        $this->assertSame(0, Edition::whereIsbn('Otkan kunlar')->count());
+        $this->assertSame(0, Edition::whereIsbn('')->count());
+    }
+
+    public function test_a_misprinted_isbn_is_still_found_as_printed(): void
+    {
+        $edition = Edition::factory()->create(['isbn_13' => '9789943000010']);
+
+        $this->assertSame('9789943000010', $edition->isbns()->value('isbn'));
+        $this->assertSame([$edition->id], Edition::whereIsbn('978-9943-00-001-0')->pluck('id')->all());
+    }
+
+    public function test_add_isbn_ignores_text_and_keeps_the_own_type(): void
+    {
+        $edition = Edition::factory()->create(['isbn_13' => '9785170906307']);
+
+        $this->assertNull($edition->addIsbn('no isbn here', IsbnType::Set));
+        $this->assertSame(IsbnType::Own, $edition->addIsbn('978-5-17-090630-7', IsbnType::Volume)->type);
+        $this->assertSame(1, $edition->isbns()->count());
+    }
+
+    public function test_contents_belong_to_the_book_in_order_with_their_authors(): void
+    {
+        $edition = Edition::factory()->create();
+        $story = EditionContent::factory()->for($edition)->create(['position' => 1, 'title' => 'Uloqda']);
+        $novel = EditionContent::factory()->for($edition)->create(['position' => 0, 'title' => "O'tkan kunlar"]);
+        $author = Author::factory()->create(['name' => 'Abdulla Qodiriy']);
+        $story->authors()->attach($author);
+
+        $this->assertSame([$novel->id, $story->id], $edition->contents()->pluck('id')->all());
+        $this->assertSame(['Abdulla Qodiriy'], $story->authors()->pluck('name')->all());
+        $this->assertSame('otkan kunlar', $novel->search_text);
+    }
+
+    public function test_deleting_a_book_deletes_its_isbns_and_contents(): void
+    {
+        $edition = Edition::factory()->create();
+        EditionContent::factory()->for($edition)->create();
+
+        $edition->delete();
+
+        $this->assertDatabaseCount('edition_isbns', 0);
+        $this->assertDatabaseCount('edition_contents', 0);
     }
 
     public function test_many_editions_can_have_no_isbn(): void

@@ -336,8 +336,8 @@ new class extends Component
         }
 
         return Edition::query()
-            ->where('isbn_13', $this->isbn13)
-            ->when($this->isbn10, fn ($query) => $query->orWhere('isbn_10', $this->isbn10))
+            ->whereIsbn($this->isbn13)
+            ->oldest('id')
             ->first();
     }
 

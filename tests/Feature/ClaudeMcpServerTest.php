@@ -45,7 +45,7 @@ class ClaudeMcpServerTest extends TestCase
 
     public function test_server_health_reports_settings_as_yes_or_no_and_checks_services(): void
     {
-        config(['services.google_books.key' => 'AIzaSecretGoogleKey1234567890abcdefghij', 'services.anthropic.key' => null, 'services.telegram.token' => null]);
+        config(['services.google_books.key' => 'not-a-real-google-books-key', 'services.anthropic.key' => null, 'services.telegram.token' => null]);
         Cache::forever(ServerHealthTool::HEARTBEAT_KEY, now()->subMinute()->toIso8601String());
         Http::preventStrayRequests();
         Http::fake([
@@ -56,7 +56,7 @@ class ClaudeMcpServerTest extends TestCase
         KitobiyServer::tool(ServerHealthTool::class)
             ->assertOk()
             ->assertSee(['"GOOGLE_BOOKS_KEY":true', '"ANTHROPIC_API_KEY":false', '"scheduler_running":true', 'API key not valid', '"claude_api":"no key"'])
-            ->assertDontSee('AIzaSecretGoogleKey');
+            ->assertDontSee('not-a-real-google-books-key');
     }
 
     public function test_server_health_can_skip_outside_calls(): void

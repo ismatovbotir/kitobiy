@@ -43,6 +43,9 @@
         <env name="TELEGRAM_ADMIN_GROUP_ID" value=""/>
         <env name="GOOGLE_BOOKS_KEY" value=""/>
         <env name="ANTHROPIC_API_KEY" value=""/>
+        <env name="ANTHROPIC_MODEL" value="claude-haiku-5-5"/>
+        <env name="ANTHROPIC_FALLBACK_MODEL" value="claude-opus-5-5"/>
+        <env name="ANTHROPIC_EFFORT" value=""/>
         <env name="CLAUDE_MCP_TOKEN" value=""/>
         <env name="ADMIN_EMAIL" value=""/>
         <env name="ADMIN_PASSWORD" value=""/>

@@ -201,6 +201,84 @@ class Telegram
         ]);
     }
 
+    /**
+     * The id of the admin group where book photos are kept (TELEGRAM_ADMIN_GROUP_ID).
+     */
+    public function adminGroupId(): ?int
+    {
+        $id = config('services.telegram.admin_group_id');
+
+        return filled($id) && is_numeric($id) ? (int) $id : null;
+    }
+
+    /**
+     * The bytes of a file the bot has seen (a photo sent to it or by it), or null.
+     * The download address contains the bot token, so it is never logged or shown.
+     */
+    public function downloadFile(string $fileId, int $maxBytes = 20 * 1024 * 1024): ?string
+    {
+        $path = $this->call('getFile', ['file_id' => $fileId])?->json('result.file_path');
+
+        if (! is_string($path) || $path === '') {
+            return null;
+        }
+
+        $base = rtrim((string) config('services.telegram.url'), '/');
+
+        try {
+            $response = Http::timeout((int) config('services.telegram.timeout'))
+                ->get($base.'/file/bot'.config('services.telegram.token').'/'.$path);
+        } catch (ConnectionException) {
+            Log::warning('Telegram could not be reached.', ['method' => 'file']);
+
+            return null;
+        }
+
+        $body = $response->body();
+
+        return $response->successful() && $body !== '' && strlen($body) <= $maxBytes ? $body : null;
+    }
+
+    /**
+     * Sends a JPEG to a chat and returns the file id of its largest size, so the
+     * picture can be shown again without storing it ourselves.
+     *
+     * @return array{file_id: string, file_unique_id: string, width: int, height: int}|null
+     */
+    public function sendPhoto(int $chatId, string $jpeg, string $caption = ''): ?array
+    {
+        $base = rtrim((string) config('services.telegram.url'), '/');
+
+        try {
+            $response = Http::timeout((int) config('services.telegram.timeout'))
+                ->acceptJson()
+                ->attach('photo', $jpeg, 'photo.jpg', ['Content-Type' => 'image/jpeg'])
+                ->post($base.'/bot'.config('services.telegram.token').'/sendPhoto', array_filter([
+                    'chat_id' => $chatId,
+                    'caption' => mb_substr($caption, 0, 1024),
+                ]));
+        } catch (ConnectionException) {
+            Log::warning('Telegram could not be reached.', ['method' => 'sendPhoto']);
+
+            return null;
+        }
+
+        $largest = collect($response->json('result.photo') ?? [])->sortByDesc('width')->first();
+
+        if (! $response->successful() || ! is_array($largest) || ! isset($largest['file_id'], $largest['file_unique_id'])) {
+            Log::warning('Telegram refused a request.', ['method' => 'sendPhoto', 'status' => $response->status()]);
+
+            return null;
+        }
+
+        return [
+            'file_id' => $largest['file_id'],
+            'file_unique_id' => $largest['file_unique_id'],
+            'width' => (int) ($largest['width'] ?? 0),
+            'height' => (int) ($largest['height'] ?? 0),
+        ];
+    }
+
     public function setWebhook(string $url, string $secret): ?Response
     {
         return $this->call('setWebhook', [

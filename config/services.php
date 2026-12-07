@@ -61,8 +61,19 @@ return [
     'anthropic' => [
         'url' => env('ANTHROPIC_API_URL', 'https://api.anthropic.com'),
         'key' => env('ANTHROPIC_API_KEY'),
+        // Reads every book first.
         'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
-        'timeout' => (int) env('ANTHROPIC_TIMEOUT', 60),
+        // Reads again when the first answer is incomplete or doubtful. Empty: never.
+        'fallback_model' => env('ANTHROPIC_FALLBACK_MODEL', 'claude-opus-5-5'),
+        // low, medium, high, xhigh or max. Empty: the model's own default.
+        'effort' => env('ANTHROPIC_EFFORT'),
+        'timeout' => (int) env('ANTHROPIC_TIMEOUT', 120),
+        // US dollars per million tokens, for the cost shown to admins.
+        'prices' => [
+            'claude-haiku-5-5' => ['input' => 0.10, 'output' => 0.50, 'cache_read' => 0.01],
+            'claude-sonnet-5-5' => ['input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10],
+            'claude-opus-5-5' => ['input' => 4.00, 'output' => 20.00, 'cache_read' => 0.20],
+        ],
     ],
 
     // Read-only MCP server for Claude (routes/ai.php). Off while empty; at least 32 characters.

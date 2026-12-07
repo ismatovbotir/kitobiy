@@ -898,5 +898,13 @@
     "Show command": "Показать команду",
     "To stop access, change or remove CLAUDE_MCP_TOKEN in the .env file and run php artisan config:cache.": "Чтобы закрыть доступ, измените или удалите CLAUDE_MCP_TOKEN в файле .env и выполните php artisan config:cache.",
     "Add a secret token of at least :count characters to the .env file, then run php artisan config:cache and open this page again.": "Добавьте в файл .env секретный токен не короче :count символов, затем выполните php artisan config:cache и откройте эту страницу снова.",
-    "What Claude can read": "Что может читать Claude"
+    "What Claude can read": "Что может читать Claude",
+    "Too many tries. Please wait a minute.": "Слишком много попыток. Подождите минуту.",
+    "No book has this code. Check the letters and digits on the label.": "Книги с таким кодом нет. Проверьте буквы и цифры на наклейке.",
+    "Found a book?": "Нашли книгу?",
+    "Enter the Book ID from its label. You can then write to the owner without seeing their contact details.": "Введите ID книги с наклейки. Затем вы сможете написать владельцу, не видя его контактов.",
+    "This book is in your library.": "Эта книга есть в вашей библиотеке.",
+    "Open it in your library": "Открыть в вашей библиотеке",
+    "For finders: address and Book ID": "Для нашедших: адрес и ID книги",
+    "Found it? :address · :code": "Нашли? :address · :code"
 }

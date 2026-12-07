@@ -42,6 +42,18 @@ new class extends Component
             ->first();
     }
 
+    /**
+     * Whether the signed-in visitor belongs to the library that holds this book,
+     * so they can go to its page in their library instead.
+     */
+    #[Computed]
+    public function isOwnBook(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && $this->copy->library->hasMember($user);
+    }
+
     public function send(): void
     {
         $this->validate([
@@ -84,6 +96,13 @@ new class extends Component
 ?>
 
 <div class="max-w-2xl">
+    @if ($this->isOwnBook)
+        <p class="mb-4 rounded-lg bg-accent/10 px-3 py-2 text-sm">
+            {{ __('This book is in your library.') }}
+            <a href="{{ route('books.show', $this->copy) }}" class="font-medium underline">{{ __('Open it in your library') }}</a>
+        </p>
+    @endif
+
     <section class="flex gap-4 rounded-xl border border-ink/10 bg-white p-4 sm:p-6">
         <div class="w-20 shrink-0 self-start">
             <x-book-cover :edition="$this->copy->edition" class="w-full" />

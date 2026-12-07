@@ -898,5 +898,13 @@
     "Show command": "Buyruqni ko‘rsatish",
     "To stop access, change or remove CLAUDE_MCP_TOKEN in the .env file and run php artisan config:cache.": "Kirishni to‘xtatish uchun .env faylidagi CLAUDE_MCP_TOKEN’ni o‘zgartiring yoki o‘chiring va php artisan config:cache’ni ishga tushiring.",
     "Add a secret token of at least :count characters to the .env file, then run php artisan config:cache and open this page again.": ".env fayliga kamida :count belgidan iborat maxfiy token qo‘shing, so‘ng php artisan config:cache’ni ishga tushirib, bu sahifani qayta oching.",
-    "What Claude can read": "Claude nimalarni o‘qiy oladi"
+    "What Claude can read": "Claude nimalarni o‘qiy oladi",
+    "Too many tries. Please wait a minute.": "Juda ko‘p urinish. Bir daqiqa kuting.",
+    "No book has this code. Check the letters and digits on the label.": "Bunday kodli kitob yo‘q. Yorliqdagi harf va raqamlarni tekshiring.",
+    "Found a book?": "Kitob topib oldingizmi?",
+    "Enter the Book ID from its label. You can then write to the owner without seeing their contact details.": "Yorliqdagi Kitob ID’sini kiriting. Keyin egasiga yozishingiz mumkin, uning kontaktlari ko‘rinmaydi.",
+    "This book is in your library.": "Bu kitob sizning kutubxonangizda.",
+    "Open it in your library": "Kutubxonangizda ochish",
+    "For finders: address and Book ID": "Topganlar uchun: manzil va Kitob ID",
+    "Found it? :address · :code": "Topdingizmi? :address · :code"
 }

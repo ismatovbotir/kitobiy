@@ -117,13 +117,12 @@ class LabelPrintingTest extends TestCase
         $this->assertNotSame($first, $second);
     }
 
-    public function test_short_id_is_the_upper_case_end_of_the_public_id(): void
+    public function test_short_id_is_a_stored_code_of_seven_easy_to_type_characters(): void
     {
         $short = $this->copy->shortBookId();
 
-        $this->assertSame(6, strlen($short));
-        $this->assertStringEndsWith(strtolower($short), $this->copy->public_id);
-        $this->assertSame($short, strtoupper($short));
+        $this->assertMatchesRegularExpression('/^[0-9A-HJKMNP-TV-Z]{7}$/', $short);
+        $this->assertSame($short, $this->copy->fresh()->short_code);
     }
 
     public function test_short_id_finds_the_book_only_inside_the_library_being_searched(): void
@@ -155,6 +154,7 @@ class LabelPrintingTest extends TestCase
         $this->assertSame('Olimovlar', $this->copy->labelValue(LabelElement::Library));
         $this->assertSame('9789943000000', $this->copy->labelValue(LabelElement::Isbn));
         $this->assertSame($this->copy->shortBookId(), $this->copy->labelValue(LabelElement::InventoryCode));
+        $this->assertSame('Topdingizmi? localhost/t · '.$this->copy->shortBookId(), $this->copy->labelValue(LabelElement::FinderCode));
     }
 
     public function test_sheet_shows_real_data_and_a_real_qr_code_but_no_private_notes(): void

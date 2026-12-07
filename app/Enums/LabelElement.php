@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Models\Copy;
+
 /**
  * A piece of content a super admin can place on a label template.
  * Values that come from a copy are filled in when labels are printed (Copy::labelValue).
@@ -12,6 +14,7 @@ enum LabelElement: string
     case Authors = 'authors';
     case Library = 'library';
     case InventoryCode = 'inventory_code';
+    case FinderCode = 'finder_code';
     case Isbn = 'isbn';
     case Genres = 'genres';
     case QrCode = 'qr_code';
@@ -28,6 +31,7 @@ enum LabelElement: string
             self::Authors => __('Authors'),
             self::Library => __('Library name'),
             self::InventoryCode => __('Book ID'),
+            self::FinderCode => __('For finders: address and Book ID'),
             self::Isbn => __('ISBN'),
             self::Genres => __('Genres'),
             self::QrCode => __('QR code'),
@@ -45,7 +49,8 @@ enum LabelElement: string
             self::Title => 'O‘tkan kunlar',
             self::Authors => 'Abdulla Qodiriy',
             self::Library => __('Family library'),
-            self::InventoryCode => 'A1B2C3',
+            self::InventoryCode => 'A1B2C3D',
+            self::FinderCode => Copy::finderText('A1B2C3D'),
             self::Isbn => '978-9943-01-234-5',
             self::Genres => 'Tarixiy roman',
             self::QrCode, self::Wordmark => config('app.name'),

@@ -30,7 +30,10 @@ class Copy extends Model
     /** @use HasFactory<CopyFactory> */
     use HasFactory, HasUlids;
 
-    public const int SHORT_BOOK_ID_LENGTH = 6;
+    public const int SHORT_BOOK_ID_LENGTH = 7;
+
+    /** Crockford Base32: no I, L, O or U, so a typed code is hard to misread. */
+    public const string SHORT_CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
     /**
      * The Book ID: the public link and QR code of this physical book. It can't be
@@ -41,6 +44,17 @@ class Copy extends Model
     public function uniqueIds(): array
     {
         return ['public_id'];
+    }
+
+    /**
+     * Besides the ULID, every new book gets its short code. Runs right before
+     * the insert, also when model events are off (e.g. in seeders).
+     */
+    public function setUniqueIds(): void
+    {
+        parent::setUniqueIds();
+
+        $this->short_code ??= static::newShortCode();
     }
 
     /**
@@ -109,12 +123,60 @@ class Copy extends Model
     }
 
     /**
-     * The Book ID as printed on a label, short enough to read. These are the random
-     * last characters of the ULID; the QR code holds the full ID.
+     * The Book ID as printed on a label, short enough to type on kitobiy.uz/t.
+     * The QR code holds the full public ID.
      */
     public function shortBookId(): string
     {
-        return strtoupper(substr($this->public_id, -self::SHORT_BOOK_ID_LENGTH));
+        return (string) $this->short_code;
+    }
+
+    /**
+     * The line for finders on a label, e.g. "Found it? kitobiy.uz/t · A1B2C3D".
+     */
+    public static function finderText(string $code): string
+    {
+        return __('Found it? :address · :code', [
+            'address' => preg_replace('#^https?://(www\.)?#', '', route('copies.lookup')),
+            'code' => $code,
+        ]);
+    }
+
+    /**
+     * A random short code no other book has.
+     */
+    public static function newShortCode(): string
+    {
+        do {
+            $code = '';
+
+            for ($index = 0; $index < self::SHORT_BOOK_ID_LENGTH; $index++) {
+                $code .= self::SHORT_CODE_ALPHABET[random_int(0, strlen(self::SHORT_CODE_ALPHABET) - 1)];
+            }
+        } while (static::query()->where('short_code', $code)->exists());
+
+        return $code;
+    }
+
+    /**
+     * A typed code as stored, forgiving case, spaces, dashes and the letters
+     * people mix up with digits (O → 0, I and L → 1). Null when it cannot be one.
+     */
+    public static function normalizeShortCode(string $typed): ?string
+    {
+        $code = strtr(strtoupper((string) preg_replace('/[\s\-]+/', '', $typed)), ['O' => '0', 'I' => '1', 'L' => '1']);
+
+        return preg_match('/^['.self::SHORT_CODE_ALPHABET.']{'.self::SHORT_BOOK_ID_LENGTH.'}$/', $code) === 1 ? $code : null;
+    }
+
+    /**
+     * The book with this typed code, if any.
+     */
+    public static function findByShortCode(string $typed): ?self
+    {
+        $code = static::normalizeShortCode($typed);
+
+        return $code === null ? null : static::query()->where('short_code', $code)->first();
     }
 
     /**
@@ -127,6 +189,7 @@ class Copy extends Model
             LabelElement::Authors => $this->edition->authors->pluck('name')->join(', '),
             LabelElement::Library => $this->library->name,
             LabelElement::InventoryCode => $this->shortBookId(),
+            LabelElement::FinderCode => self::finderText($this->shortBookId()),
             LabelElement::Isbn => $this->edition->isbn_13 ?? $this->edition->isbn_10,
             LabelElement::Genres => $this->edition->genres->pluck('name')->join(', '),
             default => null,
@@ -362,8 +425,8 @@ class Copy extends Model
                     ->whereLike('search_text', $pattern ?? '')
                     ->orWhereHas('contributors', fn (Builder $person) => $person->nameOrAliasContains($term))));
 
-            if (preg_match('/^[0-9a-zA-Z]{'.self::SHORT_BOOK_ID_LENGTH.'}$/', $term) === 1) {
-                $matches->orWhereLike('public_id', '%'.strtolower($term));
+            if (($code = self::normalizeShortCode($term)) !== null) {
+                $matches->orWhere('copies.short_code', $code);
             }
         });
     }

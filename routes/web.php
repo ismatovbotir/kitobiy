@@ -41,6 +41,7 @@ Route::livewire('/gift/{token}', 'pages::gift.show')->middleware('throttle:60,1'
 Route::livewire('/transfers/{token}', 'pages::transfers.show')->middleware('throttle:60,1')->name('transfers.show');
 Route::livewire('/collectors/{token}', 'pages::collectors.show')->middleware('throttle:60,1')->name('collectors.show');
 Route::livewire('/c/{publicId}', 'pages::copies.found')->middleware('throttle:60,1')->name('copies.found');
+Route::livewire('/t/{code?}', 'pages::copies.lookup')->where('code', '[0-9A-Za-z\-]{1,20}')->middleware('throttle:60,1')->name('copies.lookup');
 Route::livewire('/loans/{token}', 'pages::loans.show')->middleware('throttle:60,1')->name('loans.show');
 
 Route::post('/telegram/webhook', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');

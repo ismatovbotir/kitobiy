@@ -180,6 +180,25 @@ class Copy extends Model
     }
 
     /**
+     * The book behind a scanned label QR code (".../c/{public id}") or a typed
+     * or linked Book ID ("A1B2C3D", ".../t/A1B2C3D").
+     */
+    public static function findByScan(string $scanned): ?self
+    {
+        $scanned = trim($scanned);
+
+        if (preg_match('#/c/([0-9a-z]{26})(?:[/?\#]|$)#i', $scanned, $match)) {
+            return static::query()->where('public_id', strtolower($match[1]))->first();
+        }
+
+        if (preg_match('#/t/([0-9a-z\-]{1,20})(?:[/?\#]|$)#i', $scanned, $match)) {
+            $scanned = $match[1];
+        }
+
+        return mb_strlen($scanned) > 20 ? null : static::findByShortCode($scanned);
+    }
+
+    /**
      * What a label shows for this book.
      */
     public function labelValue(LabelElement $element): ?string

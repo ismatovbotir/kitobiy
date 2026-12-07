@@ -1,17 +1,15 @@
 /**
- * Returns a BarcodeDetector that reads EAN-13 (ISBN) barcodes.
+ * Returns a BarcodeDetector for the given formats.
  *
- * Uses the browser's built-in detector when it exists (Chrome on Android).
- * Elsewhere (iPhone Safari, Firefox, desktop) it lazy-loads the zxing-wasm
- * ponyfill, with the .wasm file served from our own build instead of a CDN.
+ * Uses the browser's built-in detector when it reads all of them (Chrome on
+ * Android). Elsewhere (iPhone Safari, Firefox, desktop) it lazy-loads the
+ * zxing-wasm ponyfill, with the .wasm file served from our own build instead of a CDN.
  */
-export async function createIsbnDetector() {
-    const formats = ['ean_13'];
-
+async function createDetector(formats) {
     if ('BarcodeDetector' in window) {
         const supported = await window.BarcodeDetector.getSupportedFormats().catch(() => []);
 
-        if (supported.includes('ean_13')) {
+        if (formats.every((format) => supported.includes(format))) {
             return new window.BarcodeDetector({ formats });
         }
     }
@@ -28,6 +26,20 @@ export async function createIsbnDetector() {
     });
 
     return new BarcodeDetector({ formats });
+}
+
+/**
+ * Reads EAN-13 (ISBN) barcodes on the back of a book.
+ */
+export function createIsbnDetector() {
+    return createDetector(['ean_13']);
+}
+
+/**
+ * Reads the QR code on a Kitobiy label.
+ */
+export function createQrDetector() {
+    return createDetector(['qr_code']);
 }
 
 /**

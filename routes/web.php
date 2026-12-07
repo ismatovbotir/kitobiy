@@ -97,6 +97,7 @@ Route::middleware(['auth', 'confirmed', 'can:super-admin'])->prefix('admin')->na
     Route::livewire('/reports', 'pages::admin.reports.index')->name('reports.index');
     Route::livewire('/telegram', 'pages::admin.telegram')->name('telegram');
     Route::livewire('/claude', 'pages::admin.claude')->name('claude');
+    Route::livewire('/test', 'pages::admin.test-set')->name('test-set');
     Route::livewire('/news', 'pages::admin.news.index')->name('news.index');
     Route::livewire('/news/create', 'pages::admin.news.edit')->name('news.create');
     Route::livewire('/news/{post:id}/edit', 'pages::admin.news.edit')->name('news.edit');

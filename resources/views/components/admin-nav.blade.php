@@ -11,6 +11,7 @@
         ['route' => 'admin.reports.index', 'active' => 'admin.reports.*', 'label' => __('Reports')],
         ['route' => 'admin.telegram', 'active' => 'admin.telegram', 'label' => __('Telegram')],
         ['route' => 'admin.claude', 'active' => 'admin.claude', 'label' => __('Claude')],
+        ['route' => 'admin.test-set', 'active' => 'admin.test-set', 'label' => __('Test')],
     ])->filter(fn (array $link): bool => Route::has($link['route']));
 @endphp
 

@@ -38,6 +38,7 @@ new class extends Component {
         'isbn-lookup-tool' => __('What our catalog, Open Library and Google Books know about up to 10 ISBNs.'),
         'catalog-summary-tool' => __('Catalog counts and missing details, without names or emails.'),
         'recent-errors-tool' => __('The latest errors from the log, with secrets and personal details removed.'),
+        'test-set-report-tool' => __('The photo-reading test: books collected, the latest reading and its report.'),
     ];
 @endphp
 

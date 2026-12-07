@@ -6,6 +6,7 @@ use App\Mcp\Tools\CatalogSummaryTool;
 use App\Mcp\Tools\IsbnLookupTool;
 use App\Mcp\Tools\RecentErrorsTool;
 use App\Mcp\Tools\ServerHealthTool;
+use App\Mcp\Tools\TestSetReportTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -53,6 +54,7 @@ class KitobiyServer extends Server
         IsbnLookupTool::class,
         CatalogSummaryTool::class,
         RecentErrorsTool::class,
+        TestSetReportTool::class,
     ];
 
     protected array $resources = [
